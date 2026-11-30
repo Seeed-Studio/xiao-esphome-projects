@@ -30,7 +30,9 @@ def main():
     if digest != ORIGINAL_SHA256:
         raise SystemExit("Unexpected Zigbee helper contents; refusing patch")
     patch = Path(__file__).with_name("level-color-dispatch.patch").resolve()
-    command = ["git", "apply"]
+    # CI keeps the venv inside a checkout. Use a verified absolute target so
+    # git does not silently skip paths relative to that surrounding repository.
+    command = ["git", "apply", "--unsafe-paths", "--directory=" + str(package.parent)]
     subprocess.run([*command, "--check", str(patch)], check=True, cwd=package.parent)
     subprocess.run([*command, str(patch)], check=True, cwd=package.parent)
     if hashlib.sha256(helper.read_bytes()).hexdigest() != PATCHED_SHA256:

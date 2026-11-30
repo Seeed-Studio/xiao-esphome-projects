@@ -28,8 +28,8 @@ class PatchTests(unittest.TestCase):
         self.helper.write_bytes(INSTALLED_HELPER.read_bytes())
         digest = hashlib.sha256(self.helper.read_bytes()).hexdigest()
         if digest == compat.PATCHED_SHA256:
-            subprocess.run(["git", "apply", "--reverse",
-                            str(HERE / "level-color-dispatch.patch")], check=True, cwd=self.site)
+            subprocess.run(["git", "apply", "--reverse", "--unsafe-paths",
+                            "--directory=" + str(self.site), str(HERE / "level-color-dispatch.patch")], check=True, cwd=self.site)
         self.assertEqual(hashlib.sha256(self.helper.read_bytes()).hexdigest(), compat.ORIGINAL_SHA256)
         self.addCleanup(patch.stopall)
         patch.object(compat.esphome, "__file__", str(self.site / "esphome/__init__.py")).start()
@@ -42,6 +42,11 @@ class PatchTests(unittest.TestCase):
     def test_apply_and_repeat(self):
         compat.main()
         self.assertEqual(hashlib.sha256(self.helper.read_bytes()).hexdigest(), compat.PATCHED_SHA256)
+        compat.main()
+        self.assertEqual(hashlib.sha256(self.helper.read_bytes()).hexdigest(), compat.PATCHED_SHA256)
+
+    def test_apply_inside_git_checkout(self):
+        subprocess.run(["git", "init", "--quiet", str(self.site)], check=True)
         compat.main()
         self.assertEqual(hashlib.sha256(self.helper.read_bytes()).hexdigest(), compat.PATCHED_SHA256)
 

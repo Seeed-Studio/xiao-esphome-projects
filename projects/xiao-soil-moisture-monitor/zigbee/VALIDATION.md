@@ -70,6 +70,7 @@ establish production battery life.
 - C++ soil and battery tests and mocked runtime tests passed again.
 - Compatibility tests passed for real patch application/idempotence, rejection
   of an unexpected helper, wrong upstream revision, and a system environment.
+  A fifth regression case applies the patch inside a Git checkout, matching CI.
   These are build-safety tests, not SDK or radio integration tests.
 - Remote CI is pending publication. The final image has not been flashed.
   This PR remains draft pending the upstream patch link and final ZHA tests.
