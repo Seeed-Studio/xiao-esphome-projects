@@ -47,8 +47,13 @@ class PatchTests(unittest.TestCase):
 
     def test_apply_inside_git_checkout(self):
         subprocess.run(["git", "init", "--quiet", str(self.site)], check=True)
-        compat.main()
-        self.assertEqual(hashlib.sha256(self.helper.read_bytes()).hexdigest(), compat.PATCHED_SHA256)
+        nested = self.site / ".venv/lib/site-packages"
+        helper = nested / "esphome/components/zigbee/zigbee_helpers_esp32.c"
+        helper.parent.mkdir(parents=True)
+        helper.write_bytes(self.helper.read_bytes())
+        with patch.object(compat.esphome, "__file__", str(nested / "esphome/__init__.py")):
+            compat.main()
+        self.assertEqual(hashlib.sha256(helper.read_bytes()).hexdigest(), compat.PATCHED_SHA256)
 
     def test_unknown_source_unchanged(self):
         self.helper.write_text("unexpected source\n")

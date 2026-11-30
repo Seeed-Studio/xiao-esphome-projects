@@ -1,6 +1,7 @@
 """Apply the temporary eight-line Zigbee fix in an isolated build environment."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -30,11 +31,13 @@ def main():
     if digest != ORIGINAL_SHA256:
         raise SystemExit("Unexpected Zigbee helper contents; refusing patch")
     patch = Path(__file__).with_name("level-color-dispatch.patch").resolve()
-    # CI keeps the venv inside a checkout. Use a verified absolute target so
-    # git does not silently skip paths relative to that surrounding repository.
-    command = ["git", "apply", "--unsafe-paths", "--directory=" + str(package.parent)]
-    subprocess.run([*command, "--check", str(patch)], check=True, cwd=package.parent)
-    subprocess.run([*command, str(patch)], check=True, cwd=package.parent)
+    # Do not discover the surrounding checkout when CI puts its venv there.
+    # Git otherwise skips paths outside the checkout-relative working prefix.
+    env = os.environ.copy()
+    env["GIT_CEILING_DIRECTORIES"] = str(package.parent.parent)
+    command = ["git", "apply"]
+    subprocess.run([*command, "--check", str(patch)], check=True, cwd=package.parent, env=env)
+    subprocess.run([*command, str(patch)], check=True, cwd=package.parent, env=env)
     if hashlib.sha256(helper.read_bytes()).hexdigest() != PATCHED_SHA256:
         raise SystemExit("Patched helper checksum mismatch; discard this virtual environment")
     print("Verified ESPHome " + UPSTREAM_REF + " plus eight-line Level/Color dispatch patch")
