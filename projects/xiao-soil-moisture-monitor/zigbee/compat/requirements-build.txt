@@ -1,0 +1,1 @@
+esphome @ git+https://github.com/esphome/esphome.git@dd7fec4ef88fd72ae33ef7a9733720cce3023a18

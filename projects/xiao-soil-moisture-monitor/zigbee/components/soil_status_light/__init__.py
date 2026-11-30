@@ -22,8 +22,8 @@ async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     cg.add(var.set_zigbee(zb))
-    # This is a logical read-only indicator, not an actuator. Generic cluster
-    # descriptors plus explicit types/access avoid patching SDK dispatch helpers.
+    # This is a logical indicator, not an actuator. The temporary build patch
+    # supplies SDK-native Level and Color Control descriptors.
     cg.add(zb.create_default_cluster(3, 0x0102))
     for cluster in (0x0006, 0x0008, 0x0300):
         cg.add(zb.add_cluster(3, cluster, cg.RawExpression("EZB_ZCL_CLUSTER_SERVER")))
@@ -43,7 +43,7 @@ async def to_code(config):
         cg.add(attr.set_report(cg.RawExpression("zigbee::ZIGBEE_REPORT_ENABLE")))
         attrs.append(attr)
     cg.add(var.set_attributes(*attrs))
-    # Explicit types/access are required for the generic Level/Color descriptors.
+    # Explicit types/access describe the read-only indicator attributes.
     for cluster, attr_id, ztype, ctype, value in (
         (0x0008, 0x0001, "UINT16", cg.uint16, 0),  # RemainingTime
         (0x0300, 0x0002, "UINT16", cg.uint16, 0),

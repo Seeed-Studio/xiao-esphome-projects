@@ -1,6 +1,6 @@
 # Validation
 
-Updated 2026-11-27. Build/static checks, CI, radio behavior and HA observations
+Updated 2026-11-30. Build/static checks, CI, radio behavior and HA observations
 are separate evidence classes. This experimental Zigbee configuration does not
 establish production battery life.
 
@@ -10,8 +10,8 @@ establish production battery life.
   (`2026.12.0-dev`) supplies native Power Configuration support (#21725).
 - Removed the frozen Zigbee core snapshot, both hand-assembled APS report
   paths, the global raw observer and the unpublished volts-to-mV migration.
-- The read-only color endpoint registers explicit types and access flags through
-  the generic cluster/attribute path; it does not require a core routing patch.
+- The generic Level/Color fallback failed on the second board. SDK-native
+  descriptor and attribute dispatch is required; see the bench findings below.
 - Native attributes use report ENABLE and the common `zigbee.report` action.
   Source tracing: attribute publication schedules a value update; the entity
   loop uses bounded SDK lock acquisition; reporting calls the official
@@ -19,8 +19,10 @@ establish production battery life.
 - Fixed six-second receive window; saved polling intervals are restored before
   sleep. The requested parent timeout is set in the application component with
   a bounded lock, not in YAML.
-- CI tracks `dev` temporarily. Return-to-stable condition is documented in
-  README and tracked in Seeed PR #78. No local core overlay or release pin.
+- The new build procedure uses exact official upstream revision
+  `dd7fec4ef88fd72ae33ef7a9733720cce3023a18` plus the eight-line dispatch patch.
+  CI and local builds share a Git-ref and before/after checksum guard.
+  No complete core snapshot or external Zigbee component overlay is carried.
 - Host tests: soil calibration/clamping/invalid references and exact 20%/40%
   thresholds; battery invalid inputs, voltage-estimated percentages and all 71
   full-voltage settings. Native ZCL scaling belongs to upstream tests.
@@ -35,9 +37,42 @@ establish production battery life.
 - Development-core config validation emits a generic 0 ms schedule warning
   (coerced to 1 ms); the YAML has no zero update intervals. Partition alignment
   reports 124 KB slack. Neither diagnostic prevented a successful build.
-- Revised radio/HA behavior: **not flashed or bench-tested**. The historical
-  observations below are not proof that native reports, generic color
-  descriptors or the fixed receive window work on the revised image.
+- This earlier unpatched build was subsequently flashed on a second C6 board:
+  writes to endpoint 3 CurrentLevel/CurrentX/CurrentY failed with ZCL status 1.
+  Its successful compilation did not establish descriptor correctness.
+
+## Second-board bench findings (2026-11-27)
+
+- Control: official upstream `5210ad79`, the public YAML and generic fallback.
+  Sampling and steering started, but the three color/level writes failed.
+- Fix: the same upstream source plus eight native descriptor/attribute-dispatch
+  lines in `zigbee_helpers_esp32.c`; no custom APS transport was restored.
+- Corrected app: 589488 bytes; SHA-256
+  `f73127cd694aa3d53727bec7345e00eee1e92d2aade920ea9b5f3c42159c0771`.
+  App-only flash was hash-verified. After physical reset, the startup capture
+  contained valid sampling (2.873 V / 0%) and steering, with no previous
+  attribute-write errors. Capture was stopped after the bounded startup test.
+- This board had **not joined ZHA**. Neither current-image color refresh nor
+  battery discovery on the new installation has been verified.
+- The new reproducible build uses a newer official base (recorded above).
+  The Zigbee helper is unchanged between these two upstream bases, but the
+  final build still requires its own flash, ZHA join, automation color-refresh,
+  and battery discovery tests. Earlier startup evidence is not that test.
+
+## Current revision checks (2026-11-30)
+
+- Clean installation from the exact Git reference, before/after helper checksum
+  verification, and full C6 4 MB build passed with ESP-IDF 6.1.1.
+- Generated helper SHA-256 matches the patched installed helper:
+  `2f4c6910e89c714b49b12a7a53589abc7495baafe01f485104605d72a1374ce0`.
+- App: 589152 bytes; SHA-256
+  `5f806ae64b662e07fb3488648500620f75d340f135e2ade7ae3c341a4976ae08`; config `0x8c2a7ac5`.
+- C++ soil and battery tests and mocked runtime tests passed again.
+- Compatibility tests passed for real patch application/idempotence, rejection
+  of an unexpected helper, wrong upstream revision, and a system environment.
+  These are build-safety tests, not SDK or radio integration tests.
+- Remote CI is pending publication. The final image has not been flashed.
+  This PR remains draft pending the upstream patch link and final ZHA tests.
 
 ## Historical hardware and HA observations (pre-review firmware)
 
