@@ -101,6 +101,44 @@ jobs:
           yaml-file: ${{ matrix.file }}.yaml
           version: ${{ matrix.esphome-version }}
 
+  ci-soil-zigbee:
+    name: Building Zigbee soil with verified temporary SDK dispatch fix
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install exact official ESPHome revision in an isolated environment
+        run: |
+          python -m venv .venv-soil
+          .venv-soil/bin/python -m pip install -r projects/xiao-soil-moisture-monitor/zigbee/compat/requirements-build.txt
+      - name: Verify and apply minimal dispatch patch
+        run: |
+          .venv-soil/bin/python projects/xiao-soil-moisture-monitor/zigbee/compat/apply_patch.py
+          .venv-soil/bin/python projects/xiao-soil-moisture-monitor/zigbee/compat/test_apply_patch.py
+      - name: Compile public YAML
+        run: .venv-soil/bin/python -m esphome compile projects/xiao-soil-moisture-monitor/zigbee/xiao-soil-zigbee.yaml
+
+  ci-soil-logic:
+    name: Testing Zigbee soil, battery and settings logic
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run host tests
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror \
+            projects/xiao-soil-moisture-monitor/zigbee/tests/test_soil_math.cpp \
+            -o /tmp/test-soil-math
+          /tmp/test-soil-math
+          c++ -std=c++17 -Wall -Wextra -Werror \
+            projects/xiao-soil-moisture-monitor/zigbee/tests/test_battery.cpp \
+            -o /tmp/test-soil-battery
+          /tmp/test-soil-battery
+          python3 projects/xiao-soil-moisture-monitor/zigbee/tests/test_status_runtime.py
+
   ci-arduino:
     name: Building Zigbee Arduino ${{ matrix.variant }}
     runs-on: ubuntu-26.04  # pinned explicitly: ubuntu-latest migrated to Ubuntu 26 on 2026-10-19
