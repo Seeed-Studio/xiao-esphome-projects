@@ -72,8 +72,9 @@ establish production battery life.
   of an unexpected helper, wrong upstream revision, and a system environment.
   A fifth regression case applies the patch inside a Git checkout, matching CI.
   These are build-safety tests, not SDK or radio integration tests.
-- Remote CI is pending publication. The final image has not been flashed.
-  This PR remains draft pending the upstream patch link and final ZHA tests.
+- The dedicated patched-build CI job passed on Seeed head `dff70f2`.
+  The final image has not been flashed. This PR remains draft pending final ZHA tests.
+- Upstream dispatch fix: https://github.com/esphome/esphome/pull/23556 (draft).
 
 ## Historical hardware and HA observations (pre-review firmware)
 

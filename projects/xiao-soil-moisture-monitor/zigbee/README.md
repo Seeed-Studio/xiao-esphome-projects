@@ -42,8 +42,8 @@ YAML into an unmodified Device Builder does not install the helper fix.
 Do not apply the patch to a system or shared ESPHome installation.
 
 Tracked in [Seeed PR #78](https://github.com/Seeed-Studio/xiao-esphome-projects/pull/78).
-The upstream dispatch PR is being prepared; it has not yet been published.
-Keep this PR in draft until that link and final ZHA tests are recorded.
+The upstream fix is tracked in [ESPHome PR #23556](https://github.com/esphome/esphome/pull/23556).
+Keep this PR in draft until final ZHA tests are recorded.
 Remove `compat/` and the dedicated patched-build job once a stable ESPHome
 release includes native Power Configuration support (#21725), both Level/Color
 dispatch paths, and compiles this YAML. At that point return CI to `stable`
