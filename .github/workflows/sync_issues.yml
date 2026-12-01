@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-26.04  # pinned explicitly: ubuntu-latest migrated to Ubuntu 26 on 2026-10-19
     steps:
       - name: Add issue to GitHub Project
-        uses: actions/add-to-project@v2.0.0
+        uses: actions/add-to-project@v2.0.1
         with:
           project-url: https://github.com/orgs/Seeed-Studio/projects/17
           github-token: ${{ secrets.ISSUE_ASSEMBLE }}
