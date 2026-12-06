@@ -29,16 +29,21 @@ public:
 
       // store new data
       if (data.size() > 0) {
-        esp_err_t err = nvs_set_blob(handle, key, data.data(), data.size() * sizeof(long int));
+        esp_err_t err = nvs_set_blob(handle, key, data.data(), data.size() * sizeof(T));
         if (err != ESP_OK) {
           ESP_LOGE("flash_comp", "Failed to write data: %d", err);
+          nvs_close(handle);
           return false;
         }
       }
-      ESP_LOGI("flash_comp", "Saved %d data to NVS", data.size());
       // commit changes
-      nvs_commit(handle);
+      esp_err_t err = nvs_commit(handle);
       nvs_close(handle);
+      if (err != ESP_OK) {
+        ESP_LOGE("flash_comp", "Failed to commit data: %d", err);
+        return false;
+      }
+      ESP_LOGI("flash_comp", "Saved %u data to NVS", (unsigned) data.size());
       return true;
   }
 
@@ -60,12 +65,16 @@ public:
 
     if (err == ESP_OK && required_size > 0) {
       // add data to vector
-      data.resize(required_size / sizeof(long int));
-      nvs_get_blob(handle, key, data.data(), &required_size);
+      data.resize(required_size / sizeof(T));
+      err = nvs_get_blob(handle, key, data.data(), &required_size);
+      if (err != ESP_OK) {
+        ESP_LOGE("flash_comp", "Failed to read data: %d", err);
+        data.clear();
+      }
     } else if (err != ESP_ERR_NVS_NOT_FOUND) {
       ESP_LOGE("flash_comp", "Failed to read data: %d", err);
     }
-    ESP_LOGI("flash_comp", "Loaded %d data from NVS", data.size());
+    ESP_LOGI("flash_comp", "Loaded %u data from NVS", (unsigned) data.size());
     nvs_close(handle);
     return data;
   }
