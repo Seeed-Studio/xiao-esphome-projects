@@ -30,7 +30,8 @@ Thread uses the 2.4 GHz radio; the board's 5 GHz Wi-Fi is not involved.
 Use released **ESP-IDF v5.5.2**, including its submodules. The OpenThread stack
 comes from that IDF release; there are no managed external components or
 machine-specific component paths to lock. This is a standalone ESP-IDF project,
-not part of the ESPHome matrix or the one-click web installer.
+not part of the ESPHome matrix; prebuilt images ship with the repository's
+releases and its one-click web installer.
 
 If ESP-IDF is not installed:
 

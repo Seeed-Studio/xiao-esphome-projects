@@ -112,7 +112,7 @@ An ESP-IDF Zigbee router firmware for XIAO ESP32-C5, tested with Home Assistant 
 
 ### Project 12: XIAO ESP32-C5 USB OpenThread RCP (ESP-IDF)
 
-Native USB radio firmware for XIAO ESP32-C5, used with OpenThread Border Router on a host such as Home Assistant OS. The XIAO supplies the Thread radio; OTBR runs on the host. This standalone ESP-IDF project is separate from the ESPHome YAML configurations and web installer. See [the project README](projects/xiao-esp32-c5-openthread-rcp/README.md) for build, flash, host setup and validation details.
+Native USB radio firmware for XIAO ESP32-C5, used with OpenThread Border Router on a host such as Home Assistant OS. The XIAO supplies the Thread radio; OTBR runs on the host. This standalone ESP-IDF project is separate from the ESPHome YAML configurations; prebuilt images are available from the releases and the web installer. See [the project README](projects/xiao-esp32-c5-openthread-rcp/README.md) for build, flash, host setup and validation details.
 
 ### Project 13: XIAO Soil Moisture Monitor over Zigbee (ESPHome)
 

@@ -31,7 +31,7 @@ idf.py -p PORT flash monitor
 
 Replace `PORT` with the serial port for your XIAO. Enable permit-join on the coordinator before first boot. A factory-new device starts network steering automatically and retries every 10 seconds if joining is not yet available. If the device was paired with a different coordinator, hold BOOT for 8 seconds (or erase flash/NVS) before commissioning it again.
 
-> This firmware uses ESP-IDF directly; it is not currently an ESPHome YAML firmware and is not included in the repository's ESPHome build matrix or one-click web installer. The repository CI builds it in a separate job.
+> This firmware uses ESP-IDF directly; it is not an ESPHome YAML firmware and is not part of the repository's ESPHome build matrix. Release builds publish prebuilt images, and the repository's one-click web installer can flash them.
 
 ## Home Assistant ZHA verification
 
@@ -52,4 +52,4 @@ The hardware results below come from an early prototype build (ESP-IDF 6.2 devel
 - One observed link sample: LQI 255, RSSI -24 dBm. This is one environment-specific measurement.
 - Not verified on hardware yet: the link refresh triggered by a BOOT short press or by the Identify action, and the 8-second local reset with re-steering.
 
-This is a single-prototype functional test, not certification or a broad interoperability claim. Machine-specific `sdkconfig`, generated build output, flash images, and the board's MAC address are intentionally omitted. Project files are covered by the repository's GPL-3.0 license; see the repository-level `LICENSE`.
+This is a single-prototype functional test, not certification or a broad interoperability claim. Machine-specific `sdkconfig`, generated build output, and the board's MAC address are intentionally omitted; prebuilt flash images are published as GitHub Release assets and can be installed from the repository's web installer. Project files are covered by the repository's GPL-3.0 license; see the repository-level `LICENSE`.
