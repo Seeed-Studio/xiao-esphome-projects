@@ -27,6 +27,7 @@ Welcome to the XIAO ESPHome Projects repository! This repository contains a coll
     - [Project 10: Seeed Studio 6 Channel Relay](#project-10-seeed-studio-6-channel-relay)
     - [Project 11: XIAO ESP32-C5 Zigbee Router (ESP-IDF)](#project-11-xiao-esp32-c5-zigbee-router-esp-idf)
     - [Project 12: XIAO ESP32-C5 USB OpenThread RCP (ESP-IDF)](#project-12-xiao-esp32-c5-usb-openthread-rcp-esp-idf)
+    - [Project 13: XIAO Soil Moisture Monitor over Zigbee (ESPHome)](#project-13-xiao-soil-moisture-monitor-over-zigbee-esphome)
   - [Installation](#installation)
     - [📱 Web Installer - One-Click Firmware Installation](#-web-installer---one-click-firmware-installation)
   - [Contributing](#contributing)
@@ -54,6 +55,8 @@ XIAO 2 Channel Wi-Fi AC Energy Meter is a dual-channel electricity meter based o
 ### Project 2: XIAO Soil Moisture Monitor
 
 XIAO Soil Moisture Monitor is used to monitor soil moisture and feedback the current status through a three-color LED. It supports manual calibration and automatic deep sleep to save energy. It is suitable for scenes such as flower pots and planting boxes.
+
+A Zigbee-only alternative firmware for the same hardware (ZHA, battery reporting, status color light) is available as [Project 13](#project-13-xiao-soil-moisture-monitor-over-zigbee-esphome).
 
 ### Project 3: Seeed Studio IoT Button
 
@@ -110,6 +113,10 @@ An ESP-IDF Zigbee router firmware for XIAO ESP32-C5, tested with Home Assistant 
 ### Project 12: XIAO ESP32-C5 USB OpenThread RCP (ESP-IDF)
 
 Native USB radio firmware for XIAO ESP32-C5, used with OpenThread Border Router on a host such as Home Assistant OS. The XIAO supplies the Thread radio; OTBR runs on the host. This standalone ESP-IDF project is separate from the ESPHome YAML configurations and web installer. See [the project README](projects/xiao-esp32-c5-openthread-rcp/README.md) for build, flash, host setup and validation details.
+
+### Project 13: XIAO Soil Moisture Monitor over Zigbee (ESPHome)
+
+An optional Zigbee end-device firmware for the XIAO ESP32-C6 Soil Moisture Monitor: probe voltage, calibrated relative moisture, native Power Configuration battery reporting, a configurable full-battery voltage, and a logical status color light for ZHA — no Wi-Fi, ESPHome API or MQTT. Builds with a normal ESPHome 2026.12.0+ installation and joins the stable CI matrix; the Wi-Fi configuration of Project 2 remains unchanged. See [the project README](projects/xiao-soil-moisture-monitor/zigbee/README.md) for build, flashing, calibration and Home Assistant integration details.
 
 ## Installation
 
