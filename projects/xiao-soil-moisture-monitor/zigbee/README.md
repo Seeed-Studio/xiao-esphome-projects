@@ -14,43 +14,31 @@ The Zigbee Basic cluster identifies the product as **XIAO Soil Sensor** by
 
 ## Build and flash
 
-This is an experimental build with a temporary, eight-line ESPHome helper
-patch. **An unmodified ESPHome dev build currently fails to update the color
-attributes on hardware (ZCL status 1).** Explicit attribute types do not make
-standard Level/Color clusters work through the custom-cluster fallback.
+Requires **ESPHome 2026.12.0 or newer**. Native Power Configuration battery
+support (esphome#21725) and the gated Level/Color Control cluster dispatch
+(esphome#23565) both shipped in 2026.12.0, so no patched or dev build is
+needed anymore; the earlier temporary `compat/` patch layer was removed.
+The `soil_status_light` component emits the `USE_ZB_CLUSTER_*` /
+`USE_ZB_DEVICE_*` defines that the gated dispatch requires.
 
-The exact official upstream revision is recorded in
-`compat/requirements-build.txt`. The build applies only the Level/Color native
-descriptor and attribute-dispatch cases in `compat/level-color-dispatch.patch`.
-`compat/apply_patch.py` checks the installed Git revision and helper SHA-256
-before applying anything, rejects unknown contents, and verifies the result.
-CI uses the same process. No full core component is copied into this repository
-or shadowed with `external_components`.
-
-From the repository root, use a dedicated environment (Python 3.13 or newer):
+Build and flash with a normal ESPHome installation:
 
 ```sh
-python3 -m venv .venv-soil
-.venv-soil/bin/python -m pip install -r projects/xiao-soil-moisture-monitor/zigbee/compat/requirements-build.txt
-.venv-soil/bin/python projects/xiao-soil-moisture-monitor/zigbee/compat/apply_patch.py
-.venv-soil/bin/python -m esphome compile projects/xiao-soil-moisture-monitor/zigbee/xiao-soil-zigbee.yaml
-.venv-soil/bin/python -m esphome upload projects/xiao-soil-moisture-monitor/zigbee/xiao-soil-zigbee.yaml --device /dev/ttyACM0
+esphome compile projects/xiao-soil-moisture-monitor/zigbee/xiao-soil-zigbee.yaml
+esphome upload projects/xiao-soil-moisture-monitor/zigbee/xiao-soil-zigbee.yaml --device /dev/ttyACM0
 ```
 
-This CLI build procedure is required until the fix ships upstream; pasting the
-YAML into an unmodified Device Builder does not install the helper fix.
-Do not apply the patch to a system or shared ESPHome installation.
+The configuration is also part of the repository's stable CI matrix.
 
-Tracked in [Seeed PR #78](https://github.com/Seeed-Studio/xiao-esphome-projects/pull/78).
-The upstream fix is tracked in [ESPHome PR #23556](https://github.com/esphome/esphome/pull/23556).
-Keep this PR in draft until final ZHA tests are recorded.
-Remove `compat/` and the dedicated patched-build job once a stable ESPHome
-release includes native Power Configuration support (#21725), both Level/Color
-dispatch paths, and compiles this YAML. At that point return CI to `stable`
-and document a normal released ESPHome installation. A newer dependency must
-be revalidated explicitly, not silently substituted for the recorded revision.
-The color endpoint remains part of this configuration to preserve the requested
-product behavior; soil/battery-only packaging can be considered separately.
+Background: an unmodified pre-2026.12 ESPHome failed to update endpoint 3's
+color attributes on hardware (ZCL status 1 through the custom-cluster
+fallback). That was fixed upstream by esphome#23565, which routes standard
+clusters through their SDK-native descriptors behind per-cluster defines.
+The original downstream patch PR (esphome#23556) is superseded by it.
+
+The color endpoint remains part of this configuration to preserve the
+requested product behavior; soil/battery-only packaging can be considered
+separately.
 
 Enter the XIAO bootloader by holding BOOT, tapping RESET, then releasing BOOT.
 After flashing from this mode, tap RESET to boot the application. The board has
@@ -177,8 +165,10 @@ and reporting. The application only computes the linear percentage estimate.
 No `soil_battery` transport component or copied Zigbee core is included.
 
 `soil_status_light` creates a logical Color Dimmable Light endpoint (3).
-The build patch selects SDK-native Level/Color descriptors; the generic fallback
-failed on the second board. All reporting still uses the native ESPHome path.
+Since ESPHome 2026.12.0 the SDK-native Level/Color descriptors are selected
+through the per-cluster defines emitted by the component (the pre-2026.12
+generic fallback failed on the second board). All reporting still uses the
+native ESPHome path.
 The indicator intentionally does not implement actuator commands: measurements
 reassert the soil state. ZHA may display controls, but this is not a physical lamp.
 
@@ -188,21 +178,7 @@ parent may impose its own policy; eight-hour sleep/rejoin needs bench testing.
 
 ## Validation
 
-```sh
-c++ -std=c++17 -Wall -Wextra -Werror \
-  projects/xiao-soil-moisture-monitor/zigbee/tests/test_soil_math.cpp \
-  -o /tmp/test-soil-math
-/tmp/test-soil-math
-c++ -std=c++17 -Wall -Wextra -Werror \
-  projects/xiao-soil-moisture-monitor/zigbee/tests/test_battery.cpp \
-  -o /tmp/test-soil-battery
-/tmp/test-soil-battery
-python3 projects/xiao-soil-moisture-monitor/zigbee/tests/test_status_runtime.py
-```
-
-The host test covers measured calibration samples, clamping, invalid references,
-state boundaries and battery clamping/invalid inputs across all full-voltage
-settings. CI builds the exact official revision plus the checked eight-line dispatch patch
-until all required native support reaches stable. See `VALIDATION.md` for the
-actual hardware and Home Assistant verification status; compilation does not
-establish radio delivery or battery life.
+CI compiles this project with the stable ESPHome release on every change;
+compilation does not establish radio delivery or battery life. See
+`VALIDATION.md` for the actual hardware and Home Assistant verification
+status and the remaining open items.

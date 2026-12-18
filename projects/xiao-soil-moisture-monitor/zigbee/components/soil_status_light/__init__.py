@@ -22,8 +22,14 @@ async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     cg.add(var.set_zigbee(zb))
-    # This is a logical indicator, not an actuator. The temporary build patch
-    # supplies SDK-native Level and Color Control descriptors.
+    # This is a logical indicator, not an actuator. Native SDK dispatch
+    # (esphome #23565, shipped in 2026.12.0) is compile-time gated per
+    # cluster/device, so emit the defines for endpoint 3 and the raw
+    # power_config attribute adds below, as that PR's migration requires.
+    cg.add_define("USE_ZB_DEVICE_COLOR_DIMMABLE_LIGHT")
+    for cluster_define in ("USE_ZB_CLUSTER_ON_OFF", "USE_ZB_CLUSTER_LEVEL",
+                           "USE_ZB_CLUSTER_COLOR_CONFIG", "USE_ZB_CLUSTER_POWER_CONFIG"):
+        cg.add_define(cluster_define)
     cg.add(zb.create_default_cluster(3, 0x0102))
     for cluster in (0x0006, 0x0008, 0x0300):
         cg.add(zb.add_cluster(3, cluster, cg.RawExpression("EZB_ZCL_CLUSTER_SERVER")))

@@ -1,8 +1,29 @@
 # Validation
 
-Updated 2026-11-30. Build/static checks, CI, radio behavior and HA observations
+Updated 2026-12-18. Build/static checks, CI, radio behavior and HA observations
 are separate evidence classes. This experimental Zigbee configuration does not
 establish production battery life.
+
+## Status 2026-12-18: stable build, patch layer removed
+
+- ESPHome 2026.12.0 shipped both native Power Configuration support
+  (esphome#21725) and the gated cluster/device dispatch (esphome#23565).
+  The exit condition recorded in the README is met: `compat/` (pinned dev
+  revision + eight-line dispatch patch + checksum guards) and the dedicated
+  patched-build CI job are removed; the project builds with a normal stable
+  ESPHome 2026.12.0 install and rides the regular CI matrix.
+- Migration per esphome#23565: `soil_status_light` now emits
+  `USE_ZB_DEVICE_COLOR_DIMMABLE_LIGHT`, `USE_ZB_CLUSTER_ON_OFF/LEVEL/
+  COLOR_CONTROL/POWER_CONFIG` so endpoint 3's clusters and the raw
+  power_config attribute adds use the SDK-native dispatch.
+- The original upstream patch PR esphome#23556 is superseded by esphome#23565.
+- The mocked host tests (tests/) were removed per review: CI's stable compile
+  is the build gate; the mock-based tests did not exercise real hardware.
+- **Still not verified on hardware**: the stable-build image has not been
+  flashed; ZHA join, automation-driven color refresh and battery discovery
+  on a new installation remain open, as do the items under "Not verified"
+  below. The sections below record the patch-era evidence and are kept as
+  history.
 
 ## Review revision
 
