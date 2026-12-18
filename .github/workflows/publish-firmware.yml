@@ -156,26 +156,80 @@ jobs:
 
   upload-to-release:
     name: Upload to Release
-    uses: esphome/workflows/.github/workflows/upload-to-gh-release.yml@2026.11.2
+    runs-on: ubuntu-26.04  # pinned explicitly: ubuntu-latest migrated to Ubuntu 26 on 2026-10-19
+    timeout-minutes: 10
     needs:
       - build-firmware-stable
       # - build-firmware-dev
       - build-firmware-arduino
-    with:
-      version: ${{ github.event.release.tag_name }}
+      - build-idf-openthread-rcp
+      - build-idf-zigbee-router
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8.0.2
+        with:
+          path: files
+          # Every build job (ESPHome, Arduino, ESP-IDF) stages its files as
+          # <device>/<version>/ inside its artifact, so merging yields
+          # files/<device>/<version>/ no matter how many artifacts exist.
+          merge-multiple: true
+      - name: Collect installer assets
+        # Replaces esphome/workflows upload-to-gh-release.yml: that workflow
+        # also uploads one .md5 and .sha256 per binary plus the ELF files,
+        # tripling the asset count — the digests are already inside every
+        # manifest. Keep *.bin and *.manifest.json only.
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir output
+          devices=0
+          for device_dir in files/*; do
+            device=$(basename "$device_dir")
+            mapfile -t ver_dirs < <(find "$device_dir" -mindepth 1 -maxdepth 1 -type d)
+            if [ "${#ver_dirs[@]}" -ne 1 ]; then
+              echo "::error::$device: expected exactly one version directory, found ${#ver_dirs[@]}"
+              exit 1
+            fi
+            ver_dir="${ver_dirs[0]}"
+            if [ ! -f "$ver_dir/manifest.json" ]; then
+              echo "::error::$device: no manifest.json in $ver_dir"
+              exit 1
+            fi
+            bins=("$ver_dir"/*.bin)
+            if [ "${#bins[@]}" -eq 0 ]; then
+              echo "::error::$device: no *.bin in $ver_dir"
+              exit 1
+            fi
+            cp "$ver_dir/manifest.json" "output/$device.manifest.json"
+            cp "${bins[@]}" output/
+            echo "$device: $(basename "$ver_dir") -> 1 manifest + ${#bins[@]} bin(s)"
+            devices=$((devices + 1))
+          done
+          if [ "$devices" -eq 0 ]; then
+            echo "::error::No device artifacts found"
+            exit 1
+          fi
+          echo "Collected assets from $devices devices:"
+          ls -l output
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(output/*)
+          printf 'Uploading %s files to release %s:\n' "${#files[@]}" "$RELEASE_TAG"
+          printf '  %s\n' "${files[@]}"
+          gh release upload "$RELEASE_TAG" --clobber "${files[@]}"
 
-  # Native ESP-IDF firmware for the two XIAO ESP32-C5 projects. These jobs run
-  # AFTER upload-to-release on purpose: that reusable workflow downloads every
-  # artifact of the run (no name filter) and walks files/<device>/<version>/,
-  # failing on any artifact that does not match its expected layout. Waiting
-  # keeps these jobs' artifacts out of its download and the ordering
-  # deterministic; the two IDF builds still run in parallel with each other.
+  # Native ESP-IDF firmware for the two XIAO ESP32-C5 projects. The packaging
+  # stage mirrors the other build jobs: files/<device>/<version>/ so the
+  # upload-to-release walker treats them like any other device.
   build-idf-openthread-rcp:
     name: Build XIAO ESP32-C5 OpenThread RCP (ESP-IDF)
     runs-on: ubuntu-26.04  # pinned explicitly: ubuntu-latest migrated to Ubuntu 26 on 2026-10-19
     timeout-minutes: 30
-    needs:
-      - upload-to-release
     container: espressif/idf:v5.5.2
     steps:
       - name: Checkout source code
@@ -192,8 +246,8 @@ jobs:
         env:
           RELEASE_VERSION: ${{ github.event.release.tag_name }}
           # No MERGE_PAD_TO_SIZE: 8 MB flash with a 1 MB app partition, the
-          # merged image ends at ~1.1 MB and the installer's erase prompt
-          # cleans the rest of the flash, so keep the artifact small.
+          # merged image ends just past the app and the installer's erase
+          # prompt cleans the rest of the flash, so keep the artifact small.
         run: |
           . $IDF_PATH/export.sh
           # Merge with a pinned esptool instead of the one bundled with the
@@ -204,7 +258,7 @@ jobs:
           python .github/scripts/package_idf_release.py \
             projects/xiao-esp32-c5-openthread-rcp/build \
             xiao-esp32c5-openthread-rcp \
-            release-idf
+            "release-idf/xiao-esp32c5-openthread-rcp/${RELEASE_VERSION}"
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
@@ -217,8 +271,6 @@ jobs:
     name: Build XIAO ESP32-C5 Zigbee Router (ESP-IDF)
     runs-on: ubuntu-26.04  # pinned explicitly: ubuntu-latest migrated to Ubuntu 26 on 2026-10-19
     timeout-minutes: 45
-    needs:
-      - upload-to-release
     container: espressif/idf:v6.1.1
     steps:
       - name: Checkout source code
@@ -245,7 +297,7 @@ jobs:
           python .github/scripts/package_idf_release.py \
             projects/xiao-esp32-c5-zigbee-router/build \
             xiao-esp32c5-zigbee-router \
-            release-idf
+            "release-idf/xiao-esp32c5-zigbee-router/${RELEASE_VERSION}"
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
@@ -253,34 +305,3 @@ jobs:
           path: release-idf/
           retention-days: 1
           if-no-files-found: error
-
-  upload-idf-firmware-to-release:
-    name: Upload ESP-IDF Firmware to Release
-    runs-on: ubuntu-26.04  # pinned explicitly: ubuntu-latest migrated to Ubuntu 26 on 2026-10-19
-    timeout-minutes: 10
-    needs:
-      - build-idf-openthread-rcp
-      - build-idf-zigbee-router
-    steps:
-      - name: Download ESP-IDF build artifacts
-        uses: actions/download-artifact@v8.0.2
-        with:
-          path: release-idf
-          # Scope to this workflow's own artifacts; the ESPHome/Arduino
-          # artifacts are still around with a 1-day retention.
-          pattern: idf-*
-      - name: Upload to release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: |
-          set -euo pipefail
-          # Two projects x (factory image, OTA image, manifest).
-          mapfile -t files < <(find release-idf -type f | sort)
-          printf 'Uploading %s files to release %s:\n' "${#files[@]}" "$RELEASE_TAG"
-          printf '  %s\n' "${files[@]}"
-          if [ "${#files[@]}" -ne 6 ]; then
-            echo "::error::Expected 6 ESP-IDF release files (factory, OTA and manifest for two devices), found ${#files[@]}"
-            exit 1
-          fi
-          gh release upload "$RELEASE_TAG" --clobber "${files[@]}"
