@@ -42,7 +42,10 @@ jobs:
         uses: robinraju/release-downloader@v1.13
         with:
           latest: true
-          fileName: '*'
+          # Only what the web installer references: manifests and .bin images.
+          # Skips .elf/.md5/.sha256 (~12 large ELF files, ~200 MB per deploy)
+          # and keeps the release-asset downloads well under the rate limit.
+          fileName: '*.manifest.json,*.bin'
           out-file-path: output/firmware
 
       - name: Upload artifact

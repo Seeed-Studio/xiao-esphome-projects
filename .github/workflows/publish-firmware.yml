@@ -196,9 +196,10 @@ jobs:
           # cleans the rest of the flash, so keep the artifact small.
         run: |
           . $IDF_PATH/export.sh
-          # Merge with the latest released esptool instead of the one bundled
-          # with IDF v5.5.2; invoked as `python -m esptool` like IDF v6 does.
-          python -m pip install --upgrade esptool
+          # Merge with a pinned esptool instead of the one bundled with the
+          # IDF images; invoked as `python -m esptool` like IDF v6 does.
+          # 5.7.0 is the version the packaging was validated against.
+          python -m pip install "esptool==5.7.0"
           python -m esptool version
           python .github/scripts/package_idf_release.py \
             projects/xiao-esp32-c5-openthread-rcp/build \
@@ -238,8 +239,8 @@ jobs:
           MERGE_PAD_TO_SIZE: 4MB
         run: |
           . $IDF_PATH/export.sh
-          # Merge with the latest released esptool (per-release upgrade).
-          python -m pip install --upgrade esptool
+          # Merge with a pinned esptool (see the RCP job note above).
+          python -m pip install "esptool==5.7.0"
           python -m esptool version
           python .github/scripts/package_idf_release.py \
             projects/xiao-esp32-c5-zigbee-router/build \
