@@ -112,12 +112,12 @@ def main():
             }
         ],
     }
-    (out_dir / f"{device}.manifest.json").write_text(
+    (out_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n"
     )
     print(
         f"packaged {device} {version}: {factory.name}, {ota.name}, "
-        f"{device}.manifest.json"
+        f"manifest.json"
     )
 
 
