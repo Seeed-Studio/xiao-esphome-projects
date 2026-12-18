@@ -8,7 +8,7 @@ Welcome to XIAO ESPHome Projects! This page provides firmware for IoT projects u
 .xep-search-wrap{position:relative}
 .xep-search{width:100%;box-sizing:border-box;padding:12px 40px 12px 14px;font-size:16px;border:1px solid #8a97a3;border-radius:8px;background:#fff;color:#111}
 .xep-search:focus{outline:2px solid #2c7be5;outline-offset:1px;border-color:#2c7be5}
-.xep-search-wrap::after{content:"&#128269;";position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.6}
+.xep-search-wrap::after{content:"\1F50D";position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.6}
 .xep-drop{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #8a97a3;border-radius:8px;max-height:340px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .xep-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid #e6eaee}
 .xep-opt:last-child{border-bottom:none}
@@ -25,6 +25,7 @@ Welcome to XIAO ESPHome Projects! This page provides firmware for IoT projects u
 .xep-install-label{font-weight:700;color:#111;margin:12px 0 6px 0}
 .xep-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:4px}
 .xep-docs{display:inline-block;margin-top:14px;font-size:14px}
+.xep-srcnote{margin:12px 0 4px 0;padding:10px 14px;border:1px dashed #8a97a3;border-radius:8px;color:#333;background:rgba(232,237,242,.5)}
 @media (max-width:600px){.xep-opt-name{font-size:14px}.xep-opt-board{display:none}}
 </style>
 <div class="xep-search-wrap">
@@ -47,7 +48,10 @@ var XEP_PROJECTS = [
 {name:"Seeed Studio MR60FDA2 60GHz mmWave Sensor Kit", board:"XIAO ESP32-C6", desc:"60GHz mmWave radar sensor kit for fall detection and presence monitoring.", features:["Fall detection alerts","Configurable install parameters (height/threshold/sensitivity)","Home Assistant integration"], docs:"projects/seeedstudio-mr60fda2-kit", variants:[{label:"ESPHome", manifest:"firmware/seeedstudio-mr60fda2-kit.manifest.json"}]},
 {name:"XIAO W5500 Ethernet Adapter V1.2", board:"XIAO ESP32-S3 Plus", desc:"Bluetooth proxy device based on W5500.", features:["Wide-range Bluetooth device detection","PoE power supply support."], docs:"projects/xiao-w5500-ethernet-adapter", variants:[{label:"ESPHome", manifest:"firmware/seeed-esp32-poe.manifest.json"}]},
 {name:"Seeed Studio 2 Channel Relay", board:"XIAO ESP32-C3", desc:"Dual-channel relay module based on XIAO ESP32-C3 for wireless control of AC appliances.", features:["Independent control of two loads","Wi-Fi connectivity","Seamless Home Assistant integration."], docs:"projects/seeedstudio-2-channel-relay", variants:[{label:"ESPHome", manifest:"firmware/seeed-2-channel-relay.manifest.json"}]},
-{name:"Seeed Studio 6 Channel Relay", board:"XIAO ESP32-C6", desc:"Six-channel relay module based on XIAO ESP32-C6 for wireless control of multiple AC appliances.", features:["Independent control of six loads","Wi-Fi connectivity","Seamless Home Assistant integration."], docs:"projects/seeedstudio-6-channel-relay", variants:[{label:"ESPHome", manifest:"firmware/seeed-6-channel-relay.manifest.json"}]}
+{name:"Seeed Studio 6 Channel Relay", board:"XIAO ESP32-C6", desc:"Six-channel relay module based on XIAO ESP32-C6 for wireless control of multiple AC appliances.", features:["Independent control of six loads","Wi-Fi connectivity","Seamless Home Assistant integration."], docs:"projects/seeedstudio-6-channel-relay", variants:[{label:"ESPHome", manifest:"firmware/seeed-6-channel-relay.manifest.json"}]},
+{name:"XIAO ESP32-C5 Zigbee Router (ESP-IDF)", board:"XIAO ESP32-C5", source:true, desc:"ESP-IDF Zigbee router firmware for XIAO ESP32-C5, tested with Home Assistant ZHA.", features:["Extends a Zigbee network as a router","Standalone native ESP-IDF project","Built from source — no browser installer"], docs:"projects/xiao-esp32-c5-zigbee-router", variants:[]},
+{name:"XIAO ESP32-C5 USB OpenThread RCP (ESP-IDF)", board:"XIAO ESP32-C5", source:true, desc:"Native USB radio firmware for XIAO ESP32-C5, used with OpenThread Border Router on a host such as Home Assistant OS.", features:["XIAO supplies the Thread radio; OTBR runs on the host","Standalone native ESP-IDF project","Built from source — no browser installer"], docs:"projects/xiao-esp32-c5-openthread-rcp", variants:[]},
+{name:"XIAO Soil Moisture Monitor over Zigbee", board:"XIAO ESP32-C6", source:true, desc:"Zigbee-only alternative firmware for the XIAO Soil Moisture Monitor: no Wi-Fi, API or MQTT.", features:["Probe voltage, calibrated relative moisture, native battery reporting","Logical status color light (green/yellow/red) in ZHA","Deep-sleep scheduling (15 min / 1 h / 8 h by soil state)","Builds with a normal ESPHome 2026.12.0+ installation"], docs:"projects/xiao-soil-moisture-monitor/zigbee", variants:[]}
 ];
 (function () {
   var input = document.getElementById("xep-search");
@@ -71,7 +75,7 @@ var XEP_PROJECTS = [
     name.textContent = p.name;
     var board = document.createElement("span");
     board.className = "xep-opt-board";
-    board.textContent = p.board;
+    board.textContent = p.board + (p.source ? " \u00b7 source" : "");
     row.appendChild(name); row.appendChild(board);
     row.addEventListener("mousedown", function (e) { e.preventDefault(); select(i); });
     return row;
@@ -101,10 +105,14 @@ var XEP_PROJECTS = [
     html += "<p class='xep-desc'>" + esc(p.desc) + "</p><ul class='xep-features'>";
     p.features.forEach(function (f) { html += "<li>" + esc(f) + "</li>"; });
     html += "</ul>";
-    p.variants.forEach(function (v) {
-      html += "<div class='xep-install-label'>" + esc(v.label) + "</div><div class='xep-actions'>";
-      html += "<esp-web-install-button manifest='" + v.manifest + "'></esp-web-install-button></div>";
-    });
+    if (p.variants.length) {
+      p.variants.forEach(function (v) {
+        html += "<div class='xep-install-label'>" + esc(v.label) + "</div><div class='xep-actions'>";
+        html += "<esp-web-install-button manifest='" + v.manifest + "'></esp-web-install-button></div>";
+      });
+    } else {
+      html += "<div class='xep-srcnote'>This project is built from source \u2014 there is no browser installer for it. See the project documentation linked below for build and flash instructions.</div>";
+    }
     html += "<a class='xep-docs' href='" + XEP_REPO + "/tree/main/" + p.docs + "' target='_blank' rel='noopener'>Project documentation on GitHub</a>";
     detail.innerHTML = html;
   }
@@ -130,14 +138,6 @@ var XEP_PROJECTS = [
 })();
 </script>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
-
-## Build-from-source projects
-
-Some projects in this repository have no browser-installable firmware and are built from source instead:
-
-- **XIAO ESP32-C5 Zigbee Router (ESP-IDF)** — see the [project README](https://github.com/Seeed-Studio/xiao-esphome-projects/tree/main/projects/xiao-esp32-c5-zigbee-router).
-- **XIAO ESP32-C5 USB OpenThread RCP (ESP-IDF)** — see the [project README](https://github.com/Seeed-Studio/xiao-esphome-projects/tree/main/projects/xiao-esp32-c5-openthread-rcp).
-- **XIAO Soil Moisture Monitor over Zigbee (ESPHome)** — a Zigbee-only alternative firmware for the Soil Moisture Monitor; see the [project README](https://github.com/Seeed-Studio/xiao-esphome-projects/tree/main/projects/xiao-soil-moisture-monitor/zigbee).
 
 ## Installation Notes
 
