@@ -221,7 +221,7 @@ jobs:
           files=(output/*)
           printf 'Uploading %s files to release %s:\n' "${#files[@]}" "$RELEASE_TAG"
           printf '  %s\n' "${files[@]}"
-          gh release upload "$RELEASE_TAG" --clobber "${files[@]}"
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
 
   # Native ESP-IDF firmware for the two XIAO ESP32-C5 projects. The packaging
   # stage mirrors the other build jobs: files/<device>/<version>/ so the
