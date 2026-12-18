@@ -22,6 +22,10 @@ Welcome to XIAO ESPHome Projects! This page provides firmware for IoT projects u
 .xep-desc{margin:8px 0 10px;color:#333}
 .xep-features{margin:0 0 14px 0;padding-left:20px;color:#333}
 .xep-features li{margin:3px 0}
+.xep-notes{margin:4px 0 14px 0;padding:10px 14px;border:1px solid #e0a800;border-left:4px solid #e0a800;border-radius:8px;background:#fff8e1}
+.xep-notes-head{font-weight:700;color:#7a5a00;margin-bottom:2px}
+.xep-notes ul{margin:0;padding-left:18px;color:#5c4500}
+.xep-notes li{margin:3px 0}
 .xep-install-label{font-weight:700;color:#111;margin:12px 0 6px 0}
 .xep-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:4px}
 .xep-docs{display:inline-block;margin-top:14px;font-size:14px}
@@ -49,9 +53,9 @@ var XEP_PROJECTS = [
 {name:"XIAO W5500 Ethernet Adapter V1.2", board:"XIAO ESP32-S3 Plus", desc:"Bluetooth proxy device based on W5500.", features:["Wide-range Bluetooth device detection","PoE power supply support."], docs:"projects/xiao-w5500-ethernet-adapter", variants:[{label:"ESPHome", manifest:"firmware/seeed-esp32-poe.manifest.json"}]},
 {name:"Seeed Studio 2 Channel Relay", board:"XIAO ESP32-C3", desc:"Dual-channel relay module based on XIAO ESP32-C3 for wireless control of AC appliances.", features:["Independent control of two loads","Wi-Fi connectivity","Seamless Home Assistant integration."], docs:"projects/seeedstudio-2-channel-relay", variants:[{label:"ESPHome", manifest:"firmware/seeed-2-channel-relay.manifest.json"}]},
 {name:"Seeed Studio 6 Channel Relay", board:"XIAO ESP32-C6", desc:"Six-channel relay module based on XIAO ESP32-C6 for wireless control of multiple AC appliances.", features:["Independent control of six loads","Wi-Fi connectivity","Seamless Home Assistant integration."], docs:"projects/seeedstudio-6-channel-relay", variants:[{label:"ESPHome", manifest:"firmware/seeed-6-channel-relay.manifest.json"}]},
-{name:"XIAO ESP32-C5 Zigbee Router (ESP-IDF)", board:"XIAO ESP32-C5", source:true, desc:"ESP-IDF Zigbee router firmware for XIAO ESP32-C5, tested with Home Assistant ZHA.", features:["Extends a Zigbee network as a router","Standalone native ESP-IDF project","Built from source — no browser installer"], docs:"projects/xiao-esp32-c5-zigbee-router", variants:[]},
-{name:"XIAO ESP32-C5 USB OpenThread RCP (ESP-IDF)", board:"XIAO ESP32-C5", source:true, desc:"Native USB radio firmware for XIAO ESP32-C5, used with OpenThread Border Router on a host such as Home Assistant OS.", features:["XIAO supplies the Thread radio; OTBR runs on the host","Standalone native ESP-IDF project","Built from source — no browser installer"], docs:"projects/xiao-esp32-c5-openthread-rcp", variants:[]},
-{name:"XIAO Soil Moisture Monitor over Zigbee", board:"XIAO ESP32-C6", source:true, desc:"Zigbee-only alternative firmware for the XIAO Soil Moisture Monitor: no Wi-Fi, API or MQTT.", features:["Probe voltage, calibrated relative moisture, native battery reporting","Logical status color light (green/yellow/red) in ZHA","Deep-sleep scheduling (15 min / 1 h / 8 h by soil state)","Builds with a normal ESPHome 2026.12.0+ installation"], docs:"projects/xiao-soil-moisture-monitor/zigbee", variants:[]}
+{name:"XIAO ESP32-C5 Zigbee Router (ESP-IDF)", board:"XIAO ESP32-C5", desc:"ESP-IDF Zigbee router firmware for XIAO ESP32-C5, tested with Home Assistant ZHA.", features:["Extends a Zigbee network as a router","Standalone native ESP-IDF project","One-click browser install from release firmware"], notes:["Enable permit-join on your Zigbee coordinator before the first boot. A factory-new device starts joining automatically and retries every 10 seconds while joining is not available.","If this board was previously paired with another coordinator, hold BOOT for 8 seconds to clear the old pairing (or erase the flash/NVS) before joining a new network.","Installing replaces the board's current firmware \u2014 use a XIAO ESP32-C5 dedicated to the Zigbee router role.","To enter download mode before flashing: hold BOOT, tap RESET, then release BOOT."], docs:"projects/xiao-esp32-c5-zigbee-router", variants:[{label:"ESP-IDF", manifest:"firmware/xiao-esp32c5-zigbee-router.manifest.json"}]},
+{name:"XIAO ESP32-C5 USB OpenThread RCP (ESP-IDF)", board:"XIAO ESP32-C5", desc:"Native USB radio firmware for XIAO ESP32-C5, used with OpenThread Border Router on a host such as Home Assistant OS.", features:["XIAO supplies the Thread radio; OTBR runs on the host","Standalone native ESP-IDF project","One-click browser install from release firmware"], notes:["After flashing, the board acts only as a Thread radio: the OpenThread Border Router (OTBR) runs on a host such as Home Assistant OS connected over USB. See the project README for host setup.","Flashing replaces the board's current application \u2014 save anything you need first.","To enter download mode before flashing: hold BOOT, tap RESET, then release BOOT."], docs:"projects/xiao-esp32-c5-openthread-rcp", variants:[{label:"ESP-IDF", manifest:"firmware/xiao-esp32c5-openthread-rcp.manifest.json"}]},
+{name:"XIAO Soil Moisture Monitor over Zigbee", board:"XIAO ESP32-C6", desc:"Zigbee-only alternative firmware for the XIAO Soil Moisture Monitor: no Wi-Fi, API or MQTT.", features:["Probe voltage, calibrated relative moisture, native battery reporting","Logical status color light (green/yellow/red) in ZHA","Deep-sleep scheduling (15 min / 1 h / 8 h by soil state)"], docs:"projects/xiao-soil-moisture-monitor/zigbee", variants:[{label:"ESPHome", manifest:"firmware/xiao-soil-zigbee.manifest.json"}]}
 ];
 (function () {
   var input = document.getElementById("xep-search");
@@ -105,6 +109,11 @@ var XEP_PROJECTS = [
     html += "<p class='xep-desc'>" + esc(p.desc) + "</p><ul class='xep-features'>";
     p.features.forEach(function (f) { html += "<li>" + esc(f) + "</li>"; });
     html += "</ul>";
+    if (p.notes) {
+      html += "<div class='xep-notes'><div class='xep-notes-head'>Before you install</div><ul>";
+      p.notes.forEach(function (n) { html += "<li>" + esc(n) + "</li>"; });
+      html += "</ul></div>";
+    }
     if (p.variants.length) {
       p.variants.forEach(function (v) {
         html += "<div class='xep-install-label'>" + esc(v.label) + "</div><div class='xep-actions'>";
