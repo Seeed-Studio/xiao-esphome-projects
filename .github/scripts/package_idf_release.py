@@ -64,12 +64,19 @@ def main():
     chip = args["extra_esptool_args"]["chip"]
     settings = args["flash_settings"]
     files = args["flash_files"]
+    # ESP32-C5 places its bootloader at 0x2000 (not 0x0 like the C3/C6), so
+    # take the offsets as they come and make no assumptions about the layout.
     offsets = sorted(files, key=lambda offset: int(offset, 16))
-    if not offsets or int(offsets[0], 16) != 0:
-        raise SystemExit("unexpected flash layout: no image at offset 0x0")
+    if not offsets:
+        raise SystemExit("flasher_args.json lists no flash files")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     factory = out_dir / f"{device}-factory.bin"
+    # esptool merges into one image based at offset 0x0: the regions below
+    # the first file (0x0-0x2000 on ESP32-C5, where the bootloader sits at
+    # 0x2000) are filled with 0xFF, i.e. the erased state. It reports the
+    # output as "ready to flash to offset 0x0", which is the offset the
+    # manifest gives the factory part.
     cmd = [
         sys.executable, "-m", "esptool", "--chip", chip, "merge-bin",
         "--flash-mode", settings["flash_mode"],
